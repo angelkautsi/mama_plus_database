@@ -1,5 +1,5 @@
 from pathlib import Path
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 #Locating database folder
@@ -28,3 +28,19 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+
+from . import models
+
+Base.metadata.create_all(bind=engine)
+
+if "patients" in inspect(engine).get_table_names():
+    patient_columns = {
+        column["name"] for column in inspect(engine).get_columns("patients")
+    }
+    if "full_name" not in patient_columns:
+        with engine.begin() as connection:
+            connection.execute(
+                text("ALTER TABLE patients ADD COLUMN full_name VARCHAR(150)")
+            )
