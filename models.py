@@ -27,6 +27,8 @@ class User(Base):
 
     role = Column(String(20), nullable=False)
 
+    profile_picture = Column(Text, nullable=True)
+
     is_active = Column(Boolean, default=True, nullable=False)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -261,6 +263,7 @@ class AppointmentClinicalDetail(Base):
     )
     appointment_type = Column(String(50), nullable=False, default="anc_visit")
     provider_name = Column(String(150), nullable=False, default="")
+    follow_up_instructions = Column(String(1000), nullable=True)
 
 class Message(Base):
     __tablename__ = "messages"
@@ -320,6 +323,10 @@ class Notification(Base):
     message = Column(String(500), nullable=False)
 
     notification_type = Column(String(50), nullable=True)
+
+    target_type = Column(String(50), nullable=True)
+
+    target_id = Column(Integer, nullable=True)
 
     is_read = Column(Boolean, default=False, nullable=False)
 
@@ -448,6 +455,11 @@ class PatientProfile(Base):
     age = Column(Integer, nullable=True)
     due_date = Column(Date, nullable=True)
     gestation_week = Column(Integer, nullable=True)
+    gestation_recorded_on = Column(
+        Date,
+        nullable=True,
+        server_default=func.current_date(),
+    )
     gravida = Column(Integer, nullable=False, default=1)
     para = Column(Integer, nullable=False, default=0)
     blood_type = Column(String(20), nullable=True)
